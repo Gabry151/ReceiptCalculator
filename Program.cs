@@ -564,15 +564,21 @@
 
     static void KeyPerform(string[] prms)
     {
-        if (CheckParamErrors(prms, 1, 1)) return;
+        if (CheckParamErrors(prms, 1, 2)) return;
 
         string name = prms[0];
 
+        int rep = 1;
+        if (prms.Length == 2) int.TryParse(prms[1], out rep);
+
         blockInput = true;
 
-        foreach (string line in KeyList.GetElement(name).GetCommands())
+        for (int i = 0; i < rep; i++)
         {
-            PerformInput(line);
+            foreach (string line in KeyList.GetElement(name).GetCommands())
+            {
+                PerformInput(line);
+            }
         }
 
         blockInput = false;
