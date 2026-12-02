@@ -20,6 +20,8 @@ class Save
 
             outputFile.WriteLine(GetReceiptListSave());
 
+            outputFile.WriteLine(GetKeyListSave());
+
             outputFile.WriteLine(Vocabulary.CLEAR);
         }
 
@@ -44,6 +46,22 @@ class Save
         return true;
     }
 
+    public static bool SaveKey(Key key)
+    {
+        string docPath = Path.Combine(Directory.GetCurrentDirectory(), Vocabulary.KEYDIR);
+
+        if (!Path.Exists(docPath)) Directory.CreateDirectory(docPath);
+
+        using (StreamWriter outputFile = new StreamWriter(Path.Combine(docPath, key.GetName() + ".txt")))
+        {
+            outputFile.WriteLine(GetCreateKeySave(key));
+
+            outputFile.WriteLine(Vocabulary.CLEAR);
+        }
+
+        return true;
+    }
+
     public static bool DoLoad(string directory, string fileName)
     {
         bool all = false;
@@ -55,6 +73,9 @@ class Save
                 break;
             case Vocabulary.RECEIPT:
                 directory = Vocabulary.RECEIPTDIR;
+                break;
+            case Vocabulary.KEY:
+                directory = Vocabulary.KEYDIR;
                 break;
             case Vocabulary.ALL:
                 directory = Vocabulary.SAVEDIR;
@@ -89,6 +110,7 @@ class Save
             string line;
             while ((line = sr.ReadLine()) != null)
             {
+                if (line.Length <= 0) continue;
                 if (line[0] == '#') continue;
 
                 Program.PerformInput(line);
@@ -133,7 +155,7 @@ class Save
 
     public static string GetCreateReceiptSave(Receipt receipt)
     {
-        string result = "## NEW RECEIPT";
+        string result = "\n## NEW RECEIPT";
 
         //crea il receipt
         result += $"\n{Vocabulary.NEW} {Vocabulary.RECEIPT} {receipt.GetName()}";
@@ -195,6 +217,53 @@ class Save
 
         return result;
     }
+
+    public static string GetKeyListSave()
+    {
+        string result = "# KEY_LIST";
+
+        foreach (Key key in KeyList.Get())
+        {
+            result += GetCreateKeySave(key);
+        }
+
+        return result;
+    }
+
+    public static string GetCreateKeySave(Key key)
+    {
+        string result = "\n## NEW KEY";
+
+        //crea la key
+        result += $"\n{Vocabulary.NEW} {Vocabulary.KEY} {key.GetName()}";
+
+        //apri il receipt
+        result += $"\n{Vocabulary.OPEN} {Vocabulary.KEY} {key.GetName()}";
+
+        //aggiungi il contenuto
+        result += GetKeySave(key);
+
+        //chiudi il receipt
+        result += $"\n{Vocabulary.EXIT}";
+
+        result += "\n## END NEW RECEIPT";
+
+        return result;
+    }
+
+    public static string GetKeySave(Key key)
+    {
+        string result = "\n### KEY: <<" + key.GetName() + ">>.";
+        foreach (string command in key.GetCommands())
+        {
+            //add [command]
+            result += $"\n{Vocabulary.ADD} {command}";
+        }
+        result += "\n## END_KEY: <<" + key.GetName() + ">>.";
+
+        return result;
+    }
+
 
     public static string GetSaveList(string type)
     {

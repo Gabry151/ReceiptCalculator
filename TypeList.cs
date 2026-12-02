@@ -81,7 +81,7 @@ class TypeList<T> where T:ElementType
 
     public static string Show()
     {
-        string temp = "List of all receipts:";
+        string temp = "List:";
 
         foreach (ElementType element in typeList)
         {

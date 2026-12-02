@@ -169,6 +169,10 @@
                 Key_RMV(key, prms);
                 break;
 
+            case Vocabulary.MOVE:
+                Key_MOV(key, prms);
+                break;
+
             default:
                 Writer.NewLine("ERROR: no command. Type HLP in HomeMenu for a list of commands.");
                 break;
@@ -207,6 +211,14 @@
 
     static void Cls()
     {
+        Writer.NewLine("Do you want to save? y/n");
+        string? answer = Console.ReadLine();
+
+        if (answer != null)
+        {
+            if (answer == "y") Save.SaveAll("ONCLOSE");
+        }
+
         Console.ResetColor();
         Environment.Exit(0);
     }
@@ -503,7 +515,7 @@
                 {
                     if (Save.SaveReceipt(receipt))
                     {
-                        Writer.NewLine("Saved successfully in <<" + name + ".txt>>!");
+                        Writer.NewLine($"Saved successfully in <<{Vocabulary.RECEIPTDIR}/{name}.txt>>!");
                     }
                     else
                     {
@@ -516,10 +528,29 @@
                 }
                 break;
             
+            case Vocabulary.KEY:
+                Key key = KeyList.GetElement(name);
+                if (key != null)
+                {
+                    if (Save.SaveKey(key))
+                    {
+                        Writer.NewLine($"Saved successfully in <<{Vocabulary.KEYDIR}/{name}.txt>>!");
+                    }
+                    else
+                    {
+                        Writer.NewLine("Save error!");
+                    }
+                }
+                else
+                {
+                    Writer.NewLine("ERROR: this key doesn't exist!");
+                }
+                break;
+            
             case Vocabulary.ALL:
                 if (Save.SaveAll(name))
                 {
-                    Writer.NewLine("Saved successfully in <<" + name + ".txt>>!");
+                    Writer.NewLine($"Saved successfully in <<{Vocabulary.SAVEDIR}/{name}.txt>>!");
                 }
                 else
                 {
@@ -617,6 +648,7 @@
         Writer.NewLine("KEY EDIT MENU - COMMANDS:");
         Writer.NewLine("|" + Vocabulary.ADD + " [amount] [users] - Add a line to the key macro");
         Writer.NewLine("|" + Vocabulary.REMOVE + " [entry] - Remove the line");
+        Writer.NewLine("|" + Vocabulary.MOVE + " [entry1] [entry2] - Move entry1 to entry2 position");
     }
 
 
@@ -807,5 +839,15 @@
         if (!int.TryParse(prms[0], out int index)) return;
 
         key.RemoveCommand(index);
+    }
+
+    static void Key_MOV(Key key, string[] prms)
+    {
+        if (CheckParamErrors(prms, 2, 2)) return;
+
+        if (!int.TryParse(prms[0], out int firstIndex)) return;
+        if (!int.TryParse(prms[1], out int secondIndex)) return;
+
+        key.MoveCommand(firstIndex, secondIndex);
     }
 }

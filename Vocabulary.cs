@@ -24,6 +24,7 @@ public static class Vocabulary
     public const string PAYER = "PYR";
     public const string SETTLED = "STL";
     public const string EDIT = "EDT";
+    public const string MOVE = "MOV";
 
     //KEYWORDS
     public const string ALL = "ALL";
@@ -32,6 +33,7 @@ public static class Vocabulary
     public const string SAVEDIR = "saves";
     public const string USERDIR = "saves/users";
     public const string RECEIPTDIR = "saves/receipts";
+    public const string KEYDIR = "saves/keys";
 
     //LISTS
     public static readonly char[] charBlackList =

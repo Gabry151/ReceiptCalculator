@@ -14,9 +14,21 @@ class Key : ElementType
 
     public bool RemoveCommand(int i)
     {
-        if (commands.Count < i + 1) return false;
+        if (i >= commands.Count) return false;
 
         commands.RemoveAt(i);
+        return true;
+    }
+
+    public bool MoveCommand(int indexToMove, int indexDestination)
+    {
+        if (indexToMove >= commands.Count) return false;
+        if (indexDestination >= commands.Count) return false;
+
+        string temp = commands[indexToMove];
+        commands.RemoveAt(indexToMove);
+        commands.Insert(indexDestination, temp);
+
         return true;
     }
 
